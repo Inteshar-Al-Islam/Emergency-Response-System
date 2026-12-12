@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.emergency.controller.auth.RegisterController"
+           styleClass="auth-root">
+    <padding>
+        <Insets top="20" right="28" bottom="20" left="28"/>
+    </padding>
+
+    <HBox maxWidth="1120" maxHeight="740" spacing="18" alignment="CENTER" StackPane.alignment="CENTER">
+        <!-- Left Citizen Portal Hero -->
+        <VBox HBox.hgrow="ALWAYS" prefWidth="430" maxWidth="480" spacing="14" styleClass="auth-welcome-card">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane styleClass="brandmark">
+                    <ImageView fitWidth="36" fitHeight="36" preserveRatio="true" smooth="true">
+                        <image>
+                            <Image url="@../../images/app-logo.png"/>
+                        </image>
+                    </ImageView>
+                </StackPane>
+                <VBox spacing="2">
+                    <Label text="&#x2022; 999 COMMAND &#x00B7; CITIZEN PORTAL" styleClass="eyebrow"/>
+                    <Label text="No NID required for registration" styleClass="brand-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="6">
+                <Label text="Create your citizen emergency account." styleClass="hero-mission-title" wrapText="true"/>
+                <Label text="Register once to request ambulance support, select preferred destination hospitals, and track live field stages."
+                       styleClass="pagehead-desc" wrapText="true"/>
+            </VBox>
+
+            <StackPane fx:id="illustrationHost" alignment="CENTER" VBox.vgrow="ALWAYS" minHeight="100"/>
+
+            <VBox spacing="8">
+                <VBox spacing="2" styleClass="auth-feature-chip">
+                    <Label text="Verified Contact Rules" styleClass="auth-feature-title"/>
+                    <Label text="Uses 11-digit mobile numbers and @gmail.com addresses so dispatchers and crews can reach you."
+                           styleClass="auth-feature-desc" wrapText="true"/>
+                </VBox>
+                <VBox spacing="2" styleClass="auth-feature-chip">
+                    <Label text="Saved Address Defaults" styleClass="auth-feature-title"/>
+                    <Label text="Pre-fills Dhaka Metro, Mirpur, or Savar landmarks during urgent requests."
+                           styleClass="auth-feature-desc" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </VBox>
+
+        <!-- Right Registration Form Card -->
+        <ScrollPane fitToWidth="true" prefWidth="610" minWidth="520" maxWidth="640" styleClass="scroll-pane">
+            <VBox spacing="14" styleClass="auth-card">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <HBox spacing="4" styleClass="seg-group">
+                        <Button text="Sign In" onAction="#handleBackToLogin" styleClass="seg-btn"/>
+                        <Button text="Register" styleClass="seg-btn, seg-btn-active"/>
+                    </HBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <MenuButton fx:id="themeMenuBtn" text="Theme" minWidth="-Infinity" styleClass="header-menu-btn"/>
+                </HBox>
+
+                <VBox spacing="3">
+                    <Label text="Create Emergency App Account" styleClass="section-title"/>
+                    <Label text="After registration completes, you will return to Sign In with your identifier prefilled."
+                           styleClass="muted-text" wrapText="true"/>
+                </VBox>
+
+                <Label fx:id="statusBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                <GridPane hgap="12" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Full Name *" styleClass="sub-title"/>
+                        <TextField fx:id="fullNameField" promptText="e.g. Ayesha Siddika"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Phone Number (11 digits) *" styleClass="sub-title"/>
+                        <TextField fx:id="phoneField" promptText="e.g. 01712345678"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                        <Label text="Gmail Address (@gmail.com) *" styleClass="sub-title"/>
+                        <TextField fx:id="emailField" promptText="e.g. ayesha@gmail.com"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                        <Label text="Password (min 8 chars) *" styleClass="sub-title"/>
+                        <PasswordField fx:id="passwordField" promptText="Enter strong password"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                        <Label text="Confirm Password *" styleClass="sub-title"/>
+                        <PasswordField fx:id="confirmPasswordField" promptText="Repeat password"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                        <Label text="Default Zone" styleClass="sub-title"/>
+                        <ComboBox fx:id="zoneCombo" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                        <Label text="Default Landmark" styleClass="sub-title"/>
+                        <TextField fx:id="landmarkField" promptText="Optional nearby landmark"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="4" GridPane.columnSpan="2">
+                        <Label text="Default Address" styleClass="sub-title"/>
+                        <TextField fx:id="addressField" promptText="Optional street address in Dhaka Metro / Mirpur / Savar"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="5">
+                        <Label text="Emergency Contact Name" styleClass="sub-title"/>
+                        <TextField fx:id="iceNameField" promptText="Optional family contact"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                        <Label text="Emergency Contact Phone (11 digits)" styleClass="sub-title"/>
+                        <TextField fx:id="icePhoneField" promptText="Optional 11-digit phone (e.g. 01712345678)"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="registerButton" text="Create Citizen Account" defaultButton="true"
+                            onAction="#handleRegister" styleClass="btn-primary"/>
+                    <Button fx:id="backButton" text="Back to Sign In" onAction="#handleBackToLogin"
+                            styleClass="btn-secondary"/>
+                    <ProgressIndicator fx:id="loadingIndicator" prefWidth="22" prefHeight="22"
+                                       visible="false" managed="false"/>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </HBox>
+</StackPane>

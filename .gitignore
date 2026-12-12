@@ -1,0 +1,10 @@
+target/
+dist/
+*.iml
+.idea/
+config/db.properties
+backend/resources/config/db.properties
+backend/database/backups/*.sql
+data/
+*.log
+hs_err_pid*.log

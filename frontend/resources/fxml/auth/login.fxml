@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.emergency.controller.auth.LoginController"
+           styleClass="auth-root">
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <HBox maxWidth="1080" maxHeight="680" spacing="18" alignment="CENTER" StackPane.alignment="CENTER">
+        <!-- Left Welcome Hero Panel -->
+        <VBox HBox.hgrow="ALWAYS" prefWidth="520" maxWidth="580" spacing="14" styleClass="auth-welcome-card">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <StackPane styleClass="brandmark">
+                    <ImageView fitWidth="36" fitHeight="36" preserveRatio="true" smooth="true">
+                        <image>
+                            <Image url="@../../images/app-logo.png"/>
+                        </image>
+                    </ImageView>
+                </StackPane>
+                <VBox spacing="2">
+                    <Label text="&#x2022; 999 COMMAND &#x00B7; CONTROL CENTER" styleClass="eyebrow"/>
+                    <Label text="Dhaka Metro &#x00B7; Mirpur &#x00B7; Savar" styleClass="brand-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="6">
+                <Label text="Emergency assistance starts here." styleClass="hero-mission-title" wrapText="true"/>
+                <Label text="Sign in to coordinate ambulance dispatch, register 999 telephone calls, or track your emergency response in real time."
+                       styleClass="pagehead-desc" wrapText="true"/>
+            </VBox>
+
+            <StackPane fx:id="illustrationHost" alignment="CENTER" VBox.vgrow="ALWAYS" minHeight="110"/>
+
+            <VBox spacing="8">
+                <VBox spacing="2" styleClass="auth-feature-chip">
+                    <Label text="Citizen App Access" styleClass="auth-feature-title"/>
+                    <Label text="Registered active accounts submit emergency requests, choose preferred hospitals, and track live stages."
+                           styleClass="auth-feature-desc" wrapText="true"/>
+                </VBox>
+                <VBox spacing="2" styleClass="auth-feature-chip">
+                    <Label text="999 Telephone Dispatch" styleClass="auth-feature-title"/>
+                    <Label text="Call operators intake telephone callers directly into the priority + Dijkstra dispatch queue."
+                           styleClass="auth-feature-desc" wrapText="true"/>
+                </VBox>
+                <VBox spacing="2" styleClass="auth-feature-chip">
+                    <Label text="Self-Contained Local Database" styleClass="auth-feature-title"/>
+                    <Label text="Embedded MariaDB InnoDB runs automatically on launch with persistent ACID transactions."
+                           styleClass="auth-feature-desc" wrapText="true"/>
+                </VBox>
+            </VBox>
+        </VBox>
+
+        <!-- Right Sign-In Form Card -->
+        <VBox prefWidth="450" minWidth="410" maxWidth="470" spacing="16" styleClass="auth-card">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <HBox spacing="4" styleClass="seg-group">
+                    <Button text="Sign In" styleClass="seg-btn, seg-btn-active"/>
+                    <Button fx:id="registerTabButton" text="Register" onAction="#handleGoToRegister" styleClass="seg-btn"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <MenuButton fx:id="themeMenuBtn" text="Theme" minWidth="-Infinity" styleClass="header-menu-btn"/>
+            </HBox>
+
+            <VBox spacing="3">
+                <Label text="Sign in to your account" styleClass="section-title"/>
+                <Label text="Enter your registered @gmail.com address or 11-digit phone number"
+                       styleClass="muted-text" wrapText="true"/>
+            </VBox>
+
+            <Label fx:id="statusBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+            <VBox spacing="12">
+                <VBox spacing="5">
+                    <Label text="Gmail Address or 11-Digit Phone" styleClass="sub-title"/>
+                    <TextField fx:id="identifierField" promptText="*****@gmail.com or 01*********"/>
+                </VBox>
+
+                <VBox spacing="5">
+                    <Label text="Password" styleClass="sub-title"/>
+                    <PasswordField fx:id="passwordField" promptText="Enter your password"/>
+                </VBox>
+            </VBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="loginButton" text="Sign In" defaultButton="true"
+                        onAction="#handleLogin" styleClass="btn-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ProgressIndicator fx:id="loadingIndicator" prefWidth="22" prefHeight="22"
+                                   visible="false" managed="false"/>
+            </HBox>
+
+            <HBox alignment="CENTER" spacing="6">
+                <Label text="Citizen needing emergency app access?" styleClass="muted-text"/>
+                <Button fx:id="registerLinkButton" text="Create Account" onAction="#handleGoToRegister"
+                        styleClass="btn-link"/>
+            </HBox>
+
+            <VBox spacing="4" styleClass="banner-info">
+                <Label text="Seeded Role Accounts (password: bubt1234)" styleClass="sub-title"/>
+                <Label text="Admin: shaharia@gmail.com  &#x00B7;  Dispatcher: inteshar@gmail.com"
+                       styleClass="muted-text" wrapText="true"/>
+                <Label text="Operator: biplob@gmail.com  &#x00B7;  Ambulance: fahad@gmail.com  &#x00B7;  Citizen: tanvir@gmail.com"
+                       styleClass="muted-text" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </HBox>
+</StackPane>

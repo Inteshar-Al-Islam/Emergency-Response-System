@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.emergency.controller.dashboard.PersonnelDashboardController">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: ASSIGNED MISSION CONSOLE                       -->
+    <!-- ========================================================= -->
+    <ScrollPane fx:id="activeSection" fitToWidth="true" minHeight="0" styleClass="scroll-pane">
+        <VBox spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label text="&#x2022; FIELD OPERATIONS" styleClass="eyebrow"/>
+                    <Label text="Assigned Mission Console" styleClass="pagehead-title"/>
+                    <Label text="Manage your rostered ambulance readiness, vehicle issues, and sequential field mission updates."
+                           styleClass="pagehead-desc"/>
+                </VBox>
+                <Label fx:id="crewVehicleBadge" text="Standby" styleClass="chip-green" minWidth="-Infinity"/>
+            </HBox>
+
+            <Label fx:id="opsBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+            <!-- Gradient Hero Banner + Ambulance Illustration -->
+            <HBox alignment="CENTER_LEFT" spacing="18" styleClass="hero-mission">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label fx:id="crewIdentityLabel" text="Ambulance Crew Profile" styleClass="sub-title"/>
+                    <Label fx:id="heroHeadlineLabel" text="Ready for the next mission" styleClass="hero-mission-title"/>
+                    <Label fx:id="vehicleDetailsLabel" text="No rostered ambulance assigned yet."
+                           styleClass="muted-text" wrapText="true"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button fx:id="updateConditionBtn" text="Mark Out of Service" minWidth="-Infinity"
+                                onAction="#handleUpdateVehicleCondition" styleClass="btn-warning"/>
+                        <Button fx:id="reportVehicleIssueBtn" text="Report Vehicle Issue" minWidth="-Infinity"
+                                onAction="#handleReportVehicleIssue" styleClass="btn-quiet"/>
+                    </HBox>
+                </VBox>
+                <StackPane fx:id="heroIllustrationHost" minWidth="185" prefWidth="205"/>
+            </HBox>
+
+            <!-- 3 Field Stat Cards -->
+            <GridPane hgap="11">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.33"/>
+                    <ColumnConstraints percentWidth="33.33"/>
+                    <ColumnConstraints percentWidth="33.34"/>
+                </columnConstraints>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="ASSIGNED AMBULANCE" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <StackPane fx:id="crewStatAmbIcon"/>
+                    </HBox>
+                    <Label fx:id="vehicleLabel" text="Unassigned" styleClass="stat-number-teal"/>
+                    <Label text="Rostered unit &amp; readiness" styleClass="faint-text"/>
+                </VBox>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="ACTIVE MISSION CODE" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <StackPane fx:id="crewStatCodeIcon"/>
+                    </HBox>
+                    <Label fx:id="activeCaseCodeLabel" text="None" styleClass="stat-number"/>
+                    <Label text="Assigned emergency code" styleClass="faint-text"/>
+                </VBox>
+                <VBox styleClass="stat-card, stat-card-green" maxWidth="Infinity" spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="CURRENT FIELD STAGE" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <StackPane fx:id="crewStatStageIcon"/>
+                    </HBox>
+                    <Label fx:id="currentStageLabel" text="Standby" styleClass="stat-number-green"/>
+                    <Label text="Audit-logged progression" styleClass="faint-text"/>
+                </VBox>
+            </GridPane>
+
+            <!-- Main Two-Column Mission Workspace | Assigned Vehicle Inspector -->
+            <HBox spacing="14">
+                <StackPane HBox.hgrow="ALWAYS">
+                    <!-- Standby State -->
+                    <VBox fx:id="emptyAssignmentCard" spacing="8" styleClass="panel-edge">
+                        <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                            <VBox spacing="1">
+                                <Label text="Dispatch Standby" styleClass="section-title"/>
+                                <Label text="No active emergency assigned" styleClass="faint-text"/>
+                            </VBox>
+                        </HBox>
+                        <VBox spacing="8" styleClass="panel-body">
+                            <Label text="Waiting for Dispatch Assignment" styleClass="sub-title"/>
+                            <Label text="You currently have no active dispatch. Stay ready on standby or refresh to check for new emergency missions."
+                                   styleClass="muted-text" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- Active Mission Workflow Panel -->
+                    <VBox fx:id="activeCaseCard" spacing="0" styleClass="panel-edge" visible="false" managed="false">
+                        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-head">
+                            <VBox spacing="1" HBox.hgrow="ALWAYS">
+                                <Label fx:id="caseHeaderLabel" text="Active Mission" styleClass="section-title"/>
+                                <Label text="Sequential field stage progression" styleClass="faint-text"/>
+                            </VBox>
+                            <Label fx:id="assignmentBadgeLabel" text="ACTIVE MISSION" styleClass="chip-teal"/>
+                        </HBox>
+
+                        <VBox spacing="11" styleClass="panel-body">
+                            <FlowPane fx:id="missionStepperPane" hgap="8" vgap="6"/>
+
+                            <VBox spacing="5" styleClass="sub-card">
+                                <Label fx:id="casePatientLabel" wrapText="true" styleClass="sub-title"/>
+                                <Label fx:id="caseLocationLabel" wrapText="true"/>
+                                <Label fx:id="caseConditionLabel" wrapText="true" styleClass="muted-text"/>
+                                <Label fx:id="caseHospitalLabel" wrapText="true" styleClass="sub-title"/>
+                            </VBox>
+
+                            <TextField fx:id="fieldNoteField"
+                                       promptText="Optional field update note (e.g. departed station, vitals stable, traffic delay)"/>
+
+                            <FlowPane hgap="8" vgap="8">
+                                <Button fx:id="ackBtn" text="1. Assignment Acknowledged" minWidth="-Infinity"
+                                        onAction="#handleAcknowledge" styleClass="btn-primary"/>
+                                <Button fx:id="enRouteBtn" text="2. En Route" minWidth="-Infinity"
+                                        onAction="#handleEnRoute" styleClass="btn-primary"/>
+                                <Button fx:id="arrivedBtn" text="3. Arrived" minWidth="-Infinity"
+                                        onAction="#handleArrived" styleClass="btn-primary"/>
+                                <Button fx:id="pickedUpBtn" text="4. Patient Picked Up" minWidth="-Infinity"
+                                        onAction="#handlePickedUp" styleClass="btn-primary"/>
+                                <Button fx:id="hospitalArrivalBtn" text="5. Hospital Arrival" minWidth="-Infinity"
+                                        onAction="#handleHospitalArrival" styleClass="btn-success"/>
+                                <Button fx:id="completeBtn" text="6. Completed" minWidth="-Infinity"
+                                        onAction="#handleComplete" styleClass="btn-success"/>
+                            </FlowPane>
+
+                            <HBox spacing="10">
+                                <Button fx:id="inabilityBtn" text="Unable to Respond / Abort Dispatch"
+                                        onAction="#handleInability" styleClass="btn-danger"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </StackPane>
+
+                <!-- Right: Assigned Vehicle & Crew Summary -->
+                <VBox spacing="0" styleClass="panel-edge" prefWidth="335" minWidth="300" maxWidth="355">
+                    <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                        <VBox spacing="1">
+                            <Label text="Assigned Vehicle" styleClass="section-title"/>
+                            <Label text="Unit readiness &amp; crew roster" styleClass="faint-text"/>
+                        </VBox>
+                    </HBox>
+                    <VBox spacing="10" styleClass="panel-body">
+                        <VBox spacing="4" styleClass="sub-card">
+                            <Label fx:id="sideUnitRegLabel" text="Unassigned" styleClass="mono-id"/>
+                            <Label fx:id="sideUnitTypeLabel" text="No rostered unit" styleClass="sub-title"/>
+                            <Label fx:id="sideUnitZoneLabel" text="Zone: -" styleClass="muted-text"/>
+                            <Label fx:id="sideUnitNotesLabel" text="Equipment notes: -" styleClass="faint-text" wrapText="true"/>
+                        </VBox>
+                        <Button text="View Mission History" onAction="#handleOpenHistory"
+                                styleClass="btn-quiet" maxWidth="Infinity"/>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </ScrollPane>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: MISSION HISTORY                                -->
+    <!-- ========================================================= -->
+    <VBox fx:id="historySection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; FIELD OPERATIONS" styleClass="eyebrow"/>
+                <Label text="Mission History" styleClass="pagehead-title"/>
+                <Label text="Review past emergency dispatches, destination hospitals, and release notes."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+        </HBox>
+
+        <GridPane hgap="11">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.34"/>
+            </columnConstraints>
+            <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="MISSION RECORDS" styleClass="stat-label"/>
+                <Label fx:id="histTotalLabel" text="0" styleClass="stat-number"/>
+                <Label text="Assigned to your crew profile" styleClass="faint-text"/>
+            </VBox>
+            <VBox styleClass="stat-card, stat-card-green" maxWidth="Infinity" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="COMPLETED MISSIONS" styleClass="stat-label"/>
+                <Label fx:id="histCompletedLabel" text="0" styleClass="stat-number-green"/>
+                <Label text="Completed transport records" styleClass="faint-text"/>
+            </VBox>
+            <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <Label text="DISTINCT VEHICLES" styleClass="stat-label"/>
+                <Label fx:id="histUnitsLabel" text="0" styleClass="stat-number-teal"/>
+                <Label text="Ambulances operated" styleClass="faint-text"/>
+            </VBox>
+        </GridPane>
+
+        <VBox spacing="0" styleClass="panel-edge" VBox.vgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                <VBox spacing="1">
+                    <Label text="Mission &amp; Operational History" styleClass="section-title"/>
+                    <Label text="Read-only crew operational log" styleClass="faint-text"/>
+                </VBox>
+            </HBox>
+            <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                <TableView fx:id="historyTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="130">
+                    <columns>
+                        <TableColumn fx:id="hCase" text="Case Code" prefWidth="130"/>
+                        <TableColumn fx:id="hUnit" text="Ambulance" prefWidth="115"/>
+                        <TableColumn fx:id="hStatus" text="Final / Current Status" prefWidth="150"/>
+                        <TableColumn fx:id="hHospital" text="Hospital" prefWidth="200"/>
+                        <TableColumn fx:id="hAssigned" text="Assigned At" prefWidth="150"/>
+                        <TableColumn fx:id="hReleased" text="Released At" prefWidth="150"/>
+                        <TableColumn fx:id="hReason" text="Release Reason" prefWidth="200"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </VBox>
+</StackPane>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ERS Database Project Report</title>
+<style>
+@page { size: A4; margin: 19mm 20mm 17mm; }
+* { box-sizing: border-box; } body { margin: 0; color: #111; font: 10.7pt/1.4 "Times New Roman", serif; }
+h2 { font-size: 13pt; color: #153c50; margin: 7mm 0 3mm; padding: 1.5mm 2.5mm; border-left: 3px solid #20a8a5; background: #edf5f6; }
+h3 { font-size: 11pt; color: #174b5a; margin: 5mm 0 2mm; }
+h2,h3 { break-after: avoid; }
+p { margin: 0 0 3mm; text-align: justify; } ul,ol { margin: 2mm 0 3mm 5mm; padding-left: 4mm; } li { margin-bottom: 1.5mm; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.2pt; break-inside: avoid; page-break-inside: avoid; }
+th,td { border: 1px solid #9aaeb8; padding: 1.6mm 2mm; vertical-align: top; }
+th { background: #183c50; color: white; text-align: left; } tbody tr:nth-child(even) { background: #f0f6f7; } tr { break-inside: avoid; }
+.concept-table { table-layout: fixed; font-size: 8.8pt; }
+.concept-table th:nth-child(1) { width: 25%; } .concept-table th:nth-child(2) { width: 55%; } .concept-table th:nth-child(3) { width: 20%; }
+.team-table { table-layout: fixed; } .team-table th:nth-child(1) { width: 7%; } .team-table th:nth-child(2) { width: 27%; } .team-table th:nth-child(3) { width: 66%; }
+.cover { min-height: 256mm; text-align: center; break-after: page; padding-top: 18mm; }
+.cover-title { width: 86%; margin: 0 auto; border-top: 1px solid #111; border-bottom: 1px solid #111; padding: 3mm 0; font-size: 16pt; font-weight: bold; line-height: 1.12; }
+.cover-by { margin-top: 7mm; font-weight: bold; }
+.cover-members { width: 52%; margin: 4mm auto 0; font-size: 11pt; line-height: 1.5; }
+.cover-member { display: flex; justify-content: space-between; gap: 8mm; } .cover-member span:first-child { text-align: left; } .cover-member span:last-child { white-space: nowrap; }
+.cover-supervisor { margin-top: 8mm; line-height: 1.25; }
+.cover-statement { margin: 7mm auto 0; max-width: 90mm; line-height: 1.25; }
+.cover-logo { width: 65px; height: 76px; margin: 8mm auto 0; background: url('report-assets/cover-reference.png') -220px -382px no-repeat; }
+.cover-university { margin-top: 7mm; line-height: 1.28; font-size: 11pt; }
+.cover-university strong { font-size: 14pt; } .cover-date { margin-top: 7mm; font-size: 10pt; }
+.page { margin: 0 0 7mm; break-inside: avoid; page-break-inside: avoid; }
+.output-pages { break-inside: auto; page-break-inside: auto; }
+.output-step { break-inside: avoid; page-break-inside: avoid; }
+.table-section { break-before: page; }
+.table-section table { break-inside: avoid; page-break-inside: avoid; }
+.page > h2:first-child { margin-top: 8mm; }
+.figure { margin: 2mm 0 7mm; break-inside: avoid; }
+.caption { text-align: center; font-size: 9pt; color: #333; margin: 2mm 0 5mm; break-before: avoid; }
+.shot { display: block; width: 100%; max-height: 82mm; object-fit: contain; border: 1px solid #bbb; break-inside: avoid; }
+.diagram { margin: 4mm auto; padding: 4mm; border: 1px solid #a8bdc6; background: #f6fafb; text-align: center; }
+.flow { display: flex; align-items: center; justify-content: center; gap: 2mm; flex-wrap: wrap; font-size: 8.7pt; }
+.flow span { padding: 2mm; border: 1px solid #72a2aa; background: white; border-radius: 3px; }
+.flow b { color: #267584; } .small { font-size: 9pt; } .keep { break-inside: avoid; }
+</style></head><body>
+<section class="cover">
+  <div class="cover-title">Emergency Response &amp; Ambulance<br>Dispatch Management System</div>
+  <div class="cover-by">By</div>
+  <div class="cover-members"><div class="cover-member"><span>Md. Shaharia Islam</span><span>ID: 20255103200</span></div><div class="cover-member"><span>Inteshar Al Islam</span><span>ID: 20255103168</span></div><div class="cover-member"><span>Majarul Islam Biplob</span><span>ID: 20255103174</span></div><div class="cover-member"><span>Fahad Mahamud</span><span>ID: 20255103194</span></div></div>
+  <div class="cover-supervisor"><b>Supervisor</b><br>Laila Binta Mustafiz</div>
+  <div class="cover-statement">Submitted in partial fulfillment of the requirements for the degree of<br><b>Bachelor of Science in Computer Science and Engineering</b></div>
+  <div class="cover-logo" role="img" aria-label="Bangladesh University of Business and Technology emblem"></div>
+  <div class="cover-university">Department of Computer Science and Engineering<br><strong>Bangladesh University of Business and Technology</strong></div>
+  <div class="cover-date">13 December 2026</div>
+</section>
+<section class="page"><h2>1. Problem Statement</h2>
+<p>Emergency ambulance requests may arrive through a public application or a telephone hotline. If these requests, ambulances, hospitals, and status updates are stored separately, dispatchers can miss urgent cases, assign an unavailable vehicle, or lose the history of a decision. A control center needs one reliable database that preserves the relationships between callers, patients, vehicles, staff, routes, and hospitals.</p>
+<p>The Emergency Response &amp; Ambulance Dispatch Management System (ERS) addresses this problem for Dhaka Metro, Mirpur, and Savar. Both intake channels write to a shared emergency case table. InnoDB transactions and constraints protect concurrent dispatch, while history and audit tables retain each operational change. The database also supports severity-first review, route persistence, and investigation of suspected misuse without automatically blocking emergency telephone access.</p>
+</section><section class="page"><h2>2. Project Objectives</h2><ul>
+<li><b>Unify emergency intake:</b> store application and telephone requests in <code>emergency_cases</code> with a common case code and status lifecycle.</li>
+<li><b>Model relationships:</b> connect users, roles, hospitals, ambulances, personnel, cases, assignments, road nodes, and routes through primary and foreign keys.</li>
+<li><b>Prioritize cases:</b> review severity level 5 before lower levels, then use submission time to break ties.</li>
+<li><b>Prevent duplicate dispatch:</b> use transactions, row locks, and unique active-assignment constraints so a case or ambulance has at most one active assignment.</li>
+<li><b>Preserve history:</b> record case changes, assignment transitions, risk decisions, and administrative activity.</li>
+<li><b>Support recovery and performance:</b> index common lookups and retain database data across restarts with backup and restore scripts.</li>
+</ul></section>
+<section class="page table-section"><h2>3. Components (Contents Used from Database Lab)</h2><p>Table 1 maps database concepts to their concrete implementation in ERS.</p>
+<table class="concept-table"><tr><th>Database Concept</th><th>Implementation in ERS</th><th>Source</th></tr>
+<tr><td>ER model and keys</td><td>18 related InnoDB tables; primary keys identify records and foreign keys connect cases, users, vehicles, hospitals, assignments, and routes.</td><td>schema.sql</td></tr>
+<tr><td>Normalization</td><td>Roles, profiles, hospitals, staff, and road nodes are separate entities. Route steps use the composite key (<code>route_id</code>, <code>step_order</code>).</td><td>schema.sql</td></tr>
+<tr><td>Constraints</td><td>UNIQUE, CHECK, ENUM, CASCADE, RESTRICT, and SET NULL enforce valid values and referential behavior.</td><td>schema.sql</td></tr>
+<tr><td>Transactions and ACID</td><td>Multi-table operations use explicit transaction boundaries, COMMIT on success, and ROLLBACK on failure.</td><td>TransactionManager.java</td></tr>
+<tr><td>Concurrency control</td><td><code>SELECT ... FOR UPDATE</code> locks dispatch rows; generated-column unique constraints prevent two active assignments for the same case or unit.</td><td>schema.sql; DispatchService.java</td></tr>
+<tr><td>SQL JOIN and JDBC</td><td>DAO classes use prepared statements and joins to read related records without duplicating descriptive data.</td><td>backend/java/com/emergency/dao/</td></tr>
+<tr><td>Indexes</td><td>Secondary indexes support the shared queue, fleet availability, history timelines, route lookups, and audit review.</td><td>indexes.sql</td></tr>
+<tr><td>Persistent road graph</td><td>Nodes and weighted edges represent roads; routes and ordered steps store computed dispatch paths.</td><td>schema.sql; seed-road-network.sql</td></tr>
+</table><div class="caption">Table 1: Database concepts implemented in the Emergency Response System</div>
+<p>The schema uses MariaDB InnoDB with <code>utf8mb4</code>. The embedded database initializes from SQL scripts on first launch and retains records on later launches.</p></section>
+<section class="page"><h2>4. Methodology</h2><p>ERS follows a layered design. JavaFX screens call services; services validate rules and start transactions; JDBC data-access objects execute parameterized SQL; MariaDB InnoDB stores the authoritative records.</p>
+<h3>4.1 System Architecture Flowchart</h3><div class="diagram"><div class="flow"><span>Public User / Call Operator</span><b>→</b><span>Emergency Case</span><b>→</b><span>Severity Queue</span><b>→</b><span>Dispatcher</span><b>→</b><span>Ambulance Assignment</span><b>→</b><span>Route &amp; Hospital</span><b>→</b><span>Status History</span></div><p class="small" style="text-align:center;margin:3mm 0 0">JavaFX → Service Layer → JDBC DAO → InnoDB Database</p></div><div class="caption">Figure 1: Database-centered emergency response workflow</div>
+<h3>4.2 Step-by-Step Operational Workflow</h3><ol>
+<li><b>Initialize database:</b> create <code>ers_control_center</code>, 18 tables, indexes, and demonstration road and account data.</li>
+<li><b>Register request:</b> insert an APP or PHONE case, assign a case code, and write its initial status history.</li>
+<li><b>Review queue:</b> retrieve pending cases by severity, then by creation time within the same severity.</li>
+<li><b>Assign ambulance:</b> lock the selected case and vehicle rows; write the assignment, hospital, route, and status changes in one transaction.</li>
+<li><b>Track mission:</b> append field updates to case and assignment histories through arrival, patient pickup, hospital arrival, and completion.</li>
+<li><b>Audit and recover:</b> preserve decision records, review suspicious activity, and maintain backups for database restoration.</li>
+</ol>
+<h3>4.3 Database Integrity Example</h3><p><code>ambulance_assignments</code> contains generated <code>active_ambulance_id</code> and <code>active_case_id</code> columns. Each has a UNIQUE constraint while <code>released_at</code> is NULL. A finished assignment releases the unique slot, preserving its history while allowing later assignments.</p></section>
+<section class="page output-pages"><h2>5. Output</h2><p>Figures 2 through 8 are Sage Mist edited illustrations based on the project's captured screens. They show the database workflow from intake to dispatch, field history, risk review, audit, and reporting; they are visual aids rather than direct application captures.</p>
+<div class="output-step"><h3>5.1 Public Dashboard and Live Tracking</h3><p>The public dashboard reads a user's cases, assigned unit, destination hospital, and ordered status history from related tables.</p><figure class="figure"><img class="shot" src="report-assets/public-dashboard-sage.png"><figcaption class="caption">Figure 2: Public request list and live dispatch status (Sage Mist edited illustration)</figcaption></figure></div>
+<div class="output-step"><h3>5.2 Telephone Case History</h3><p>The call operator view reads PHONE cases from the same emergency case table and displays their case and triage histories.</p><figure class="figure"><img class="shot" src="report-assets/call-history-sage.png"><figcaption class="caption">Figure 3: Telephone cases and case status history (Sage Mist edited illustration)</figcaption></figure></div></section>
+<section class="page output-pages"><div class="output-step"><h2>5.3 Active Ambulance Assignments</h2><p>The dispatcher view joins assignments with cases, vehicles, personnel, and hospitals. Reassignment retains the previous assignment row and its audit history.</p><figure class="figure"><img class="shot" src="report-assets/active-missions-sage.png"><figcaption class="caption">Figure 4: Active assignments and controlled reassignment (Sage Mist edited illustration)</figcaption></figure></div>
+<div class="output-step"><h3>5.4 Ambulance Mission History</h3><p>The field history view reads prior assignments, hospital destinations, release times, and final outcomes without discarding completed mission records.</p><figure class="figure"><img class="shot" src="report-assets/mission-history-sage.png"><figcaption class="caption">Figure 5: Personnel mission and operational history (Sage Mist edited illustration)</figcaption></figure></div></section>
+<section class="page output-pages"><div class="output-step"><h2>5.5 Account Risk and Misuse Review</h2><p>The administrator view connects account risk levels with investigation records and decisions. Warning levels remain visible without automatically rejecting emergency requests.</p><figure class="figure"><img class="shot" src="report-assets/risk-review-sage.png"><figcaption class="caption">Figure 6: Account risk and misuse investigation records (Sage Mist edited illustration)</figcaption></figure></div>
+<div class="output-step"><h3>5.6 Audit Log</h3><p>The audit view lists actors, actions, affected entities, timestamps, and before-to-after values for operational traceability.</p><figure class="figure"><img class="shot" src="report-assets/audit-logs-sage.png"><figcaption class="caption">Figure 7: Administrative audit trail and event inspector (Sage Mist edited illustration)</figcaption></figure></div></section>
+<section class="page output-pages"><div class="output-step"><h2>5.7 Database Analytics</h2><p>Aggregated case, zone, status, and mission counts are read from MariaDB to produce operational summaries.</p><figure class="figure"><img class="shot" src="report-assets/operations-analytics-sage.png"><figcaption class="caption">Figure 8: Case and mission analytics generated from database records (Sage Mist edited illustration)</figcaption></figure></div>
+</section><section class="page"><h2>6. Advantages &amp; Limitations</h2><h3>6.1 Advantages</h3><ul>
+<li><b>Single source of truth:</b> application and hotline requests share one case model and queue.</li>
+<li><b>Strong integrity:</b> foreign keys, constraints, transactions, and row locks protect dispatch data.</li>
+<li><b>Traceability:</b> separate case, assignment, risk, and audit histories explain what changed and who acted.</li>
+<li><b>Practical deployment:</b> embedded MariaDB starts with the desktop application and keeps data between sessions.</li>
+</ul><h3>6.2 Limitations</h3><ul>
+<li>Road and traffic data are seeded for demonstration; the system does not consume live GPS or traffic feeds.</li>
+<li>The desktop deployment is centered on one local control center and is not a distributed multi-site database service.</li>
+<li>External SMS and hospital system integrations are outside the current project scope.</li>
+</ul></section>
+<section class="page table-section"><h2>7. Team Member Contribution</h2><p>Table 2 assigns each member a distinct database presentation area. Shaharia covers the most complex transaction and concurrency concepts.</p>
+<table class="team-table"><tr><th>SL</th><th>Team Member &amp; ID</th><th>Database Presentation Responsibility</th></tr>
+<tr><td>1</td><td>Md. Shaharia Islam<br>20255103200</td><td><b>Dispatch transactions and data integrity:</b> <code>ambulance_assignments</code>, <code>assignment_status_history</code>, <code>dispatch_routes</code>, <code>dispatch_route_steps</code>; COMMIT, ROLLBACK, row locking, and active-assignment uniqueness.</td></tr>
+<tr><td>2</td><td>Inteshar Al Islam<br>20255103168</td><td><b>Emergency case data:</b> <code>emergency_cases</code>, <code>case_status_history</code>, <code>hospitals</code>; intake channels, severity ordering, and lifecycle history.</td></tr>
+<tr><td>3</td><td>Majarul Islam Biplob<br>20255103174</td><td><b>Users and fleet relationships:</b> <code>roles</code>, <code>users</code>, <code>user_profiles</code>, <code>user_preferences</code>, <code>ambulance_personnel</code>, <code>ambulances</code>; keys and normalization.</td></tr>
+<tr><td>4</td><td>Fahad Mahamud<br>20255103194</td><td><b>Road, risk, and audit data:</b> <code>road_nodes</code>, <code>road_edges</code>, <code>account_risk</code>, <code>misuse_records</code>, <code>audit_logs</code>; road links, risk review, and traceability.</td></tr></table><div class="caption">Table 2: Team members and database presentation areas</div>
+<p><b>Supervisor:</b> Laila Binta Mustafiz.</p>
+</section><section class="page"><h2>8. Conclusion</h2><p>The Emergency Response &amp; Ambulance Dispatch Management System demonstrates how relational database design supports a real operational workflow. Its 18-table InnoDB schema connects emergency intake, people, fleet, hospitals, routing, and governance. Normalized relationships reduce duplication; transactions and constraints keep concurrent dispatch consistent; and history tables preserve accountability. Together, these database features allow a single control center to handle public and telephone requests while maintaining reliable mission records.</p>
+<p class="small"><b>Project sources:</b> <code>backend/database/sql/schema.sql</code>, <code>indexes.sql</code>, <code>sample-data.sql</code>, <code>seed-road-network.sql</code>, and <code>backend/java/com/emergency/</code>.</p></section>
+</body></html>

@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.emergency.controller.dashboard.AdminDashboardController">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: EXECUTIVE ANALYTICS & REPORTS                  -->
+    <!-- ========================================================= -->
+    <ScrollPane fx:id="reportsSection" fitToWidth="true" minHeight="0" styleClass="scroll-pane">
+        <VBox spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="&#x2022; REPORTING" styleClass="eyebrow"/>
+                    <Label text="Analytics &amp; Reports" styleClass="pagehead-title"/>
+                    <Label text="System usage, emergency demand, fleet readiness, and account governance."
+                           styleClass="pagehead-desc"/>
+                </VBox>
+                <Label text="LIVE MARIADB AGGREGATES" styleClass="chip-teal" minWidth="-Infinity"/>
+            </HBox>
+
+            <Label fx:id="adminBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+            <!-- 8 Administrative Summary Metrics -->
+            <GridPane hgap="11" vgap="11">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                    <ColumnConstraints percentWidth="25"/>
+                </columnConstraints>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label text="TOTAL USERS" styleClass="stat-label"/>
+                    <Label fx:id="repTotalUsersLabel" text="0" styleClass="stat-number"/>
+                </VBox>
+                <VBox styleClass="stat-card, stat-card-green" maxWidth="Infinity" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label text="ACTIVE USERS" styleClass="stat-label"/>
+                    <Label fx:id="repActiveUsersLabel" text="0" styleClass="stat-number-green"/>
+                </VBox>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label text="SUSPENDED USERS" styleClass="stat-label"/>
+                    <Label fx:id="repSuspendedUsersLabel" text="0" styleClass="stat-number"/>
+                </VBox>
+                <VBox styleClass="stat-card, stat-card-amber" maxWidth="Infinity" spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                    <Label text="ACCOUNTS FOR REVIEW" styleClass="stat-label"/>
+                    <Label fx:id="repReviewQueueLabel" text="0" styleClass="stat-number-amber"/>
+                </VBox>
+
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <Label text="TOTAL CASES (APP / PHONE)" styleClass="stat-label"/>
+                    <Label fx:id="repTotalCasesLabel" text="0" styleClass="stat-number-teal"/>
+                </VBox>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <Label text="ACTIVE / COMPLETED MISSIONS" styleClass="stat-label"/>
+                    <Label fx:id="repActiveCompletedLabel" text="0 / 0" styleClass="stat-number"/>
+                </VBox>
+                <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <Label text="FLEET (AVAIL / BUSY / OOS)" styleClass="stat-label"/>
+                    <Label fx:id="repFleetLabel" text="0 / 0 / 0" styleClass="stat-number"/>
+                </VBox>
+                <VBox styleClass="stat-card, stat-card-amber" maxWidth="Infinity" spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                    <Label text="FLAGGED RED / RESTRICTED" styleClass="stat-label"/>
+                    <Label fx:id="repRiskLabel" text="0 / 0" styleClass="stat-number-amber"/>
+                </VBox>
+            </GridPane>
+
+            <!-- Charts Row 1 -->
+            <HBox spacing="12">
+                <VBox fx:id="adminCatChartHost" spacing="6" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Emergency Category Distribution" styleClass="section-title"/>
+                </VBox>
+                <VBox fx:id="adminTrendChartHost" spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Submitted &amp; Completed Volume (Database Dates)" styleClass="section-title"/>
+                    <Label text="Live counts grouped by actual database record dates" styleClass="faint-text"/>
+                </VBox>
+            </HBox>
+
+            <!-- Charts Row 2 -->
+            <HBox spacing="12">
+                <VBox fx:id="adminZoneChartHost" spacing="6" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Zone-Wise Case Distribution" styleClass="section-title"/>
+                </VBox>
+                <VBox fx:id="adminStatusChartHost" spacing="6" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Response-Status Breakdown" styleClass="section-title"/>
+                </VBox>
+            </HBox>
+
+            <!-- Summary Tables -->
+            <HBox spacing="12">
+                <VBox spacing="0" styleClass="panel-edge" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="panel-head">
+                        <Label text="Zone Summary" styleClass="sub-title"/>
+                    </HBox>
+                    <VBox styleClass="panel-body">
+                        <TableView fx:id="zoneReportTable" prefHeight="145">
+                            <columns>
+                                <TableColumn fx:id="zrZone" text="Operational Zone" prefWidth="200"/>
+                                <TableColumn fx:id="zrCount" text="Total Cases" prefWidth="130"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <VBox spacing="0" styleClass="panel-edge" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="panel-head">
+                        <Label text="Severity Summary" styleClass="sub-title"/>
+                    </HBox>
+                    <VBox styleClass="panel-body">
+                        <TableView fx:id="severityReportTable" prefHeight="145">
+                            <columns>
+                                <TableColumn fx:id="srLevel" text="Severity" prefWidth="200"/>
+                                <TableColumn fx:id="srCount" text="Total Cases" prefWidth="130"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </ScrollPane>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: ACCOUNTS & STAFF MANAGEMENT                    -->
+    <!-- ========================================================= -->
+    <VBox fx:id="usersSection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; ADMINISTRATION" styleClass="eyebrow"/>
+                <Label text="Accounts &amp; Staff" styleClass="pagehead-title"/>
+                <Label text="Manage citizen and operator account access and provision staff identities."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+        </HBox>
+
+        <SplitPane dividerPositions="0.64" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="10" minHeight="0">
+                <VBox spacing="0" styleClass="panel-edge" VBox.vgrow="ALWAYS" minHeight="0">
+                    <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                        <VBox spacing="1">
+                            <Label text="Account Directory" styleClass="section-title"/>
+                            <Label text="Search, filter, and select an account" styleClass="faint-text"/>
+                        </VBox>
+                    </HBox>
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="toolbar-bar">
+                        <TextField fx:id="userSearchField" promptText="Search name, phone, email..." HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="userRoleFilterCombo" prefWidth="135"/>
+                        <ComboBox fx:id="userStatusFilterCombo" prefWidth="120"/>
+                    </HBox>
+                    <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                        <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="120">
+                            <columns>
+                                <TableColumn fx:id="uName" text="Full Name" prefWidth="145"/>
+                                <TableColumn fx:id="uPhone" text="Phone" prefWidth="105"/>
+                                <TableColumn fx:id="uEmail" text="Email" prefWidth="150"/>
+                                <TableColumn fx:id="uRole" text="Role" prefWidth="130"/>
+                                <TableColumn fx:id="uStatus" text="Status" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="panel">
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="SELECTED ACCOUNT ACTIONS" styleClass="kv-label"/>
+                        <Label fx:id="selectedAccountInfoLabel" text="Highlight an account row above to change login status."
+                               styleClass="muted-text" wrapText="true"/>
+                    </VBox>
+                    <Button text="Activate" onAction="#handleActivateUser" styleClass="btn-success, btn-compact"/>
+                    <Button text="Suspend" onAction="#handleSuspendUser" styleClass="btn-warning, btn-compact"/>
+                    <Button text="Deactivate" onAction="#handleDeactivateUser" styleClass="btn-danger, btn-compact"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Provision New Staff Account" styleClass="section-title"/>
+                        <Label text="Staff-only role creation form" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="scroll-pane">
+                    <VBox spacing="10" styleClass="panel-body">
+                        <Label fx:id="userFormBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                        <Label text="Staff Role *" styleClass="sub-title"/>
+                        <ComboBox fx:id="staffRoleCombo" maxWidth="Infinity"/>
+
+                        <Label text="Full Name *" styleClass="sub-title"/>
+                        <TextField fx:id="staffNameField"/>
+
+                        <Label text="Phone Number (11 digits) *" styleClass="sub-title"/>
+                        <TextField fx:id="staffPhoneField" promptText="e.g. 01712345678"/>
+
+                        <Label text="Gmail Address (@gmail.com) *" styleClass="sub-title"/>
+                        <TextField fx:id="staffEmailField" promptText="e.g. staffname@gmail.com"/>
+
+                        <Label text="Initial Password (min 8 chars) *" styleClass="sub-title"/>
+                        <PasswordField fx:id="staffPasswordField"/>
+
+                        <VBox fx:id="crewFieldsBox" spacing="8" visible="false" managed="false">
+                            <Label text="Employee Code *" styleClass="sub-title"/>
+                            <TextField fx:id="staffEmpCodeField" promptText="e.g. EMP-AMB-104"/>
+                            <Label text="Qualification Level *" styleClass="sub-title"/>
+                            <ComboBox fx:id="staffQualCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <Button fx:id="createStaffBtn" text="Create Staff Account" onAction="#handleCreateStaff"
+                                styleClass="btn-primary" maxWidth="Infinity"/>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+        </SplitPane>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: AMBULANCE FLEET                                -->
+    <!-- ========================================================= -->
+    <VBox fx:id="fleetSection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; ADMINISTRATION" styleClass="eyebrow"/>
+                <Label text="Ambulance Fleet" styleClass="pagehead-title"/>
+                <Label text="Maintain ambulance registry records, crew rostering, and operational availability."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+        </HBox>
+
+        <SplitPane dividerPositions="0.62" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="0" styleClass="panel-edge" minHeight="0">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-head">
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="Ambulance Fleet Directory" styleClass="section-title"/>
+                        <Label text="Select a unit to edit its operational configuration" styleClass="faint-text"/>
+                    </VBox>
+                    <TextField fx:id="fleetSearchField" promptText="Search reg #, zone, crew..." prefWidth="210"/>
+                </HBox>
+                <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                    <TableView fx:id="fleetTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="120">
+                        <columns>
+                            <TableColumn fx:id="fReg" text="Reg #" prefWidth="95"/>
+                            <TableColumn fx:id="fType" text="Type" prefWidth="145"/>
+                            <TableColumn fx:id="fZone" text="Zone" prefWidth="95"/>
+                            <TableColumn fx:id="fStatus" text="Status" prefWidth="130"/>
+                            <TableColumn fx:id="fCrew" text="Assigned Crew" prefWidth="130"/>
+                            <TableColumn fx:id="fNotes" text="Issue / Equipment Notes" prefWidth="160"/>
+                            <TableColumn fx:id="fActive" text="Active" prefWidth="58"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Add / Update Ambulance" styleClass="section-title"/>
+                        <Label text="Create new registry unit or update selected" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="scroll-pane">
+                    <VBox spacing="10" styleClass="panel-body">
+                        <Label fx:id="fleetFormBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                        <Label text="Registration Number *" styleClass="sub-title"/>
+                        <TextField fx:id="ambRegField" promptText="e.g. DM-AMB-06"/>
+
+                        <Label text="Ambulance Type *" styleClass="sub-title"/>
+                        <ComboBox fx:id="ambTypeCombo" maxWidth="Infinity"/>
+
+                        <Label text="Operational Zone *" styleClass="sub-title"/>
+                        <ComboBox fx:id="ambZoneCombo" maxWidth="Infinity"/>
+
+                        <Label text="Assigned Crew (Optional)" styleClass="sub-title"/>
+                        <ComboBox fx:id="ambCrewCombo" maxWidth="Infinity"/>
+
+                        <Label text="Operational Status (for update)" styleClass="sub-title"/>
+                        <ComboBox fx:id="ambStatusCombo" maxWidth="Infinity"/>
+
+                        <Label text="Equipment / Vehicle Issue Notes" styleClass="sub-title"/>
+                        <TextField fx:id="ambNotesField"/>
+
+                        <CheckBox fx:id="ambActiveCheck" text="Active in fleet (retains history when inactive)" selected="true" wrapText="true"/>
+
+                        <HBox spacing="8">
+                            <Button text="Create New" onAction="#handleCreateAmbulance" styleClass="btn-primary"/>
+                            <Button fx:id="updateAmbBtn" text="Update Selected" onAction="#handleUpdateAmbulance" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+        </SplitPane>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: HOSPITAL DIRECTORY                             -->
+    <!-- ========================================================= -->
+    <VBox fx:id="hospitalsSection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; ADMINISTRATION" styleClass="eyebrow"/>
+                <Label text="Hospital Directory" styleClass="pagehead-title"/>
+                <Label text="Manage receiving hospitals and specialties selectable by public users and call operators."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+        </HBox>
+
+        <SplitPane dividerPositions="0.62" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="0" styleClass="panel-edge" minHeight="0">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-head">
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="Receiving Hospital Directory" styleClass="section-title"/>
+                        <Label text="Facility names, zones, specialties, and contacts" styleClass="faint-text"/>
+                    </VBox>
+                    <TextField fx:id="hospSearchField" promptText="Search hospital, zone, type..." prefWidth="210"/>
+                </HBox>
+                <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                    <TableView fx:id="hospitalsTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="120">
+                        <columns>
+                            <TableColumn fx:id="hName" text="Hospital Name" prefWidth="200"/>
+                            <TableColumn fx:id="hZone" text="Zone" prefWidth="105"/>
+                            <TableColumn fx:id="hType" text="Specialty Type" prefWidth="140"/>
+                            <TableColumn fx:id="hPhone" text="Contact" prefWidth="115"/>
+                            <TableColumn fx:id="hActive" text="Active" prefWidth="65"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Add / Update Hospital" styleClass="section-title"/>
+                        <Label text="Manage active receiving status" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="scroll-pane">
+                    <VBox spacing="10" styleClass="panel-body">
+                        <Label fx:id="hospitalFormBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                        <Label text="Hospital Name *" styleClass="sub-title"/>
+                        <TextField fx:id="hospNameField"/>
+
+                        <Label text="Operational Zone *" styleClass="sub-title"/>
+                        <ComboBox fx:id="hospZoneCombo" maxWidth="Infinity"/>
+
+                        <Label text="Hospital Type *" styleClass="sub-title"/>
+                        <ComboBox fx:id="hospTypeCombo" maxWidth="Infinity"/>
+
+                        <Label text="Contact Number (11 digits) *" styleClass="sub-title"/>
+                        <TextField fx:id="hospPhoneField" promptText="e.g. 01712345678"/>
+
+                        <Label text="Address *" styleClass="sub-title"/>
+                        <TextField fx:id="hospAddressField"/>
+
+                        <CheckBox fx:id="hospActiveCheck" text="Active receiving facility" selected="true"/>
+
+                        <HBox spacing="8">
+                            <Button text="Create New" onAction="#handleCreateHospital" styleClass="btn-primary"/>
+                            <Button fx:id="updateHospBtn" text="Update Selected" onAction="#handleUpdateHospital" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+        </SplitPane>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: ACCOUNT RISK & MISUSE INVESTIGATION            -->
+    <!-- ========================================================= -->
+    <VBox fx:id="riskSection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; GOVERNANCE" styleClass="eyebrow"/>
+                <Label text="Account Risk &amp; Misuse" styleClass="pagehead-title"/>
+                <Label text="Review misuse flags, inspect supporting evidence, and record administrator decisions."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+            <Label text="Admin-only decisions" styleClass="chip-violet" minWidth="-Infinity"/>
+        </HBox>
+
+        <Label text="Medical priority policy: Red flags never auto-reject an emergency request. Only Administrators restrict or clear accounts after reviewing evidence."
+               styleClass="banner-warning" wrapText="true" maxWidth="Infinity"/>
+
+        <SplitPane dividerPositions="0.58" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="10" minHeight="0">
+                <VBox spacing="0" styleClass="panel-edge" VBox.vgrow="ALWAYS" minHeight="0">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="panel-head">
+                        <VBox spacing="1" HBox.hgrow="ALWAYS">
+                            <Label text="Account Risk Governance" styleClass="section-title"/>
+                            <Label text="GREEN: Normal · YELLOW: Observation · RED: Warning · SUSPENDED: Restricted" styleClass="faint-text"/>
+                        </VBox>
+                        <Button fx:id="reactivateAppBtn" text="Reactivate Selected App Privileges"
+                                onAction="#handleReactivateAppPrivileges" styleClass="btn-success, btn-compact"/>
+                    </HBox>
+                    <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                        <TableView fx:id="riskTable" prefHeight="170" minHeight="110" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="rUser" text="Citizen" prefWidth="125" minWidth="105"/>
+                                <TableColumn fx:id="rPhone" text="Phone" prefWidth="105" minWidth="92"/>
+                                <TableColumn fx:id="rLevel" text="Risk" prefWidth="100" minWidth="92"/>
+                                <TableColumn fx:id="rConf" text="30d" prefWidth="48" minWidth="44"/>
+                                <TableColumn fx:id="rRev" text="Review" prefWidth="115" minWidth="98"/>
+                                <TableColumn fx:id="rReason" text="Restriction / Note" prefWidth="170"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <VBox spacing="0" styleClass="panel-edge" VBox.vgrow="ALWAYS" minHeight="0">
+                    <HBox styleClass="panel-head">
+                        <Label text="Misuse Incident Records" styleClass="sub-title"/>
+                    </HBox>
+                    <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                        <TableView fx:id="misuseTable" prefHeight="160" minHeight="105" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="mUser" text="User" prefWidth="120"/>
+                                <TableColumn fx:id="mCase" text="Case" prefWidth="110"/>
+                                <TableColumn fx:id="mReason" text="Reason" prefWidth="155"/>
+                                <TableColumn fx:id="mDecision" text="Decision" prefWidth="130"/>
+                                <TableColumn fx:id="mReviewer" text="Reviewer" prefWidth="115"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Investigate &amp; Record Decision" styleClass="section-title"/>
+                        <Label text="Evidence-based administrative review" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="scroll-pane">
+                    <VBox spacing="10" styleClass="panel-body">
+                        <Label fx:id="riskFormBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                        <Label fx:id="riskTargetLabel" text="Select a citizen account or misuse record on the left."
+                               styleClass="sub-title" wrapText="true"/>
+
+                        <Label text="Admin Decision *" styleClass="sub-title"/>
+                        <ComboBox fx:id="misuseDecisionCombo" maxWidth="Infinity"/>
+
+                        <Label text="Reason / Summary *" styleClass="sub-title"/>
+                        <TextField fx:id="misuseReasonField"/>
+
+                        <Label text="Investigation Evidence Notes *" styleClass="sub-title"/>
+                        <TextArea fx:id="misuseEvidenceArea" prefRowCount="4" wrapText="true"/>
+
+                        <Button fx:id="submitDecisionBtn" text="Record Investigation Decision"
+                                onAction="#handleSubmitMisuseDecision" styleClass="btn-danger" maxWidth="Infinity"/>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+        </SplitPane>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 6: AUDIT LOGS & EVENT INSPECTOR                   -->
+    <!-- ========================================================= -->
+    <VBox fx:id="auditSection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; SYSTEM OVERSIGHT" styleClass="eyebrow"/>
+                <Label text="Audit Logs" styleClass="pagehead-title"/>
+                <Label text="Inspect the immutable system trail and exact previous-to-new value transitions."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+            <Label text="READ-ONLY TRAIL" styleClass="chip-blue" minWidth="-Infinity"/>
+        </HBox>
+
+        <SplitPane dividerPositions="0.65" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="0" styleClass="panel-edge" minHeight="0">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-head">
+                    <VBox spacing="1" HBox.hgrow="ALWAYS">
+                        <Label text="System Audit Trail (Recent 150 Events)" styleClass="section-title"/>
+                        <Label text="Latest recorded system mutations first" styleClass="faint-text"/>
+                    </VBox>
+                    <TextField fx:id="auditSearchField" promptText="Search actor, action, entity, details..." prefWidth="245"/>
+                </HBox>
+                <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                    <TableView fx:id="auditTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="120">
+                        <columns>
+                            <TableColumn fx:id="alTime" text="Timestamp" prefWidth="135"/>
+                            <TableColumn fx:id="alActor" text="Actor" prefWidth="125"/>
+                            <TableColumn fx:id="alAction" text="Action" prefWidth="145"/>
+                            <TableColumn fx:id="alEntity" text="Entity" prefWidth="115"/>
+                            <TableColumn fx:id="alOld" text="Old Value" prefWidth="105"/>
+                            <TableColumn fx:id="alNew" text="New Value" prefWidth="105"/>
+                            <TableColumn fx:id="alDetails" text="Details" prefWidth="210"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Event Inspector" styleClass="section-title"/>
+                        <Label text="Full record · zero truncation" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="10" styleClass="panel-body" VBox.vgrow="ALWAYS">
+                    <Label fx:id="auditInspectorActionLabel" text="Select an audit event to inspect."
+                           styleClass="sub-title" wrapText="true"/>
+                    <VBox fx:id="auditInspectorBox" spacing="9" visible="false" managed="false">
+                        <VBox spacing="3" styleClass="sub-card">
+                            <Label fx:id="auditInspectorEntityLabel" styleClass="mono-id"/>
+                            <Label fx:id="auditInspectorActorLabel" styleClass="muted-text"/>
+                            <Label fx:id="auditInspectorTimeLabel" styleClass="faint-text"/>
+                        </VBox>
+                        <VBox spacing="5" styleClass="sub-card">
+                            <Label text="VALUE TRANSITION" styleClass="kv-label"/>
+                            <Label text="Previous value:" styleClass="faint-text"/>
+                            <Label fx:id="auditInspectorOldLabel" styleClass="sub-title" wrapText="true"/>
+                            <Label text="&#x2193;" styleClass="eyebrow"/>
+                            <Label text="New value:" styleClass="faint-text"/>
+                            <Label fx:id="auditInspectorNewLabel" styleClass="sub-title" wrapText="true"/>
+                        </VBox>
+                        <VBox spacing="4" styleClass="sub-card">
+                            <Label text="DETAILS" styleClass="kv-label"/>
+                            <Label fx:id="auditInspectorDetailsLabel" styleClass="muted-text" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </SplitPane>
+    </VBox>
+</StackPane>

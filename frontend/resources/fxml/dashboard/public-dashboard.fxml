@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/25"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.emergency.controller.dashboard.PublicDashboardController">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: EMERGENCY ASSISTANCE & LIVE TRACKING           -->
+    <!-- ========================================================= -->
+    <VBox fx:id="overviewSection" spacing="10" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; PUBLIC USER" styleClass="eyebrow"/>
+                <Label text="Emergency Assistance" styleClass="pagehead-title"/>
+                <Label text="Submit an ambulance request and follow verified response stages from Dhaka Control Center."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+            <Label fx:id="privilegeChipLabel" text="App Access: ACTIVE" styleClass="chip-green" minWidth="-Infinity"/>
+        </HBox>
+
+        <Label fx:id="overviewBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+        <!-- Gradient Hero Banner with Ambulance Vector Artwork -->
+        <HBox alignment="CENTER_LEFT" spacing="18" styleClass="hero-mission">
+            <VBox spacing="8" HBox.hgrow="ALWAYS">
+                <Label fx:id="welcomeTitleLabel" text="Need an ambulance?" styleClass="hero-mission-title"/>
+                <Label text="Request emergency medical transport for yourself or another person in Dhaka Metro, Mirpur, or Savar. Dispatchers review priority and assign available fleet units."
+                       styleClass="muted-text" wrapText="true"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button fx:id="quickNewRequestBtn" text="+ Request Ambulance"
+                            onAction="#handleOpenNewRequest" styleClass="btn-primary"/>
+                    <Button text="View Full History" onAction="#handleOpenHistory" styleClass="btn-quiet"/>
+                    <Label text="Urgent hotline: Dial 999 anytime" styleClass="chip-blue"/>
+                </HBox>
+            </VBox>
+            <StackPane fx:id="heroIllustrationHost" minWidth="185" prefWidth="205"/>
+        </HBox>
+
+        <!-- 3 KPI Cards -->
+        <GridPane hgap="11">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.34"/>
+            </columnConstraints>
+            <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="ACTIVE REQUESTS" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <StackPane fx:id="pubStatActiveIcon"/>
+                </HBox>
+                <Label fx:id="activeRequestsLabel" text="0" styleClass="stat-number-teal"/>
+                <Label text="Submitted or currently in progress" styleClass="faint-text"/>
+            </VBox>
+            <VBox styleClass="stat-card, stat-card-green" maxWidth="Infinity" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="COMPLETED MISSIONS" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <StackPane fx:id="pubStatCompletedIcon"/>
+                </HBox>
+                <Label fx:id="completedRequestsLabel" text="0" styleClass="stat-number-green"/>
+                <Label text="Completed ambulance transports" styleClass="faint-text"/>
+            </VBox>
+            <VBox styleClass="stat-card" maxWidth="Infinity" spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="TOTAL REQUESTS" styleClass="stat-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <StackPane fx:id="pubStatTotalIcon"/>
+                </HBox>
+                <Label fx:id="totalRequestsLabel" text="0" styleClass="stat-number"/>
+                <Label fx:id="privilegeStatusLabel" text="Account status: ACTIVE" styleClass="faint-text"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Active Request Stage Progress Bar -->
+        <VBox fx:id="activeTrackerCard" spacing="8" styleClass="panel" visible="false" managed="false">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="activeTrackerTitle" text="Active Request" styleClass="sub-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="activeTrackerUnit" text="Ambulance Pending" styleClass="chip-teal"/>
+            </HBox>
+            <FlowPane fx:id="trackingStepperPane" hgap="8" vgap="6"/>
+        </VBox>
+
+        <SplitPane dividerPositions="0.58" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0">
+            <VBox spacing="0" styleClass="panel-edge" minHeight="0">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Recent Emergency Requests" styleClass="section-title"/>
+                        <Label text="Select any request to inspect hospital destination and status trail" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                    <TableView fx:id="myCasesTable" VBox.vgrow="ALWAYS" prefHeight="195" minHeight="115">
+                        <columns>
+                            <TableColumn fx:id="colCode" text="Case Code" prefWidth="112" minWidth="104"/>
+                            <TableColumn fx:id="colPatient" text="Patient" prefWidth="92" minWidth="72"/>
+                            <TableColumn fx:id="colCategory" text="Category" prefWidth="100" minWidth="78"/>
+                            <TableColumn fx:id="colSeverity" text="Severity" prefWidth="102" minWidth="92"/>
+                            <TableColumn fx:id="colStatus" text="Status" prefWidth="128" minWidth="112"/>
+                            <TableColumn fx:id="colAmbulance" text="Unit" prefWidth="72" minWidth="60"/>
+                            <TableColumn fx:id="colCreated" text="Submitted" prefWidth="122" minWidth="106"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="0" styleClass="panel-edge" minHeight="0">
+                <HBox alignment="CENTER_LEFT" styleClass="panel-head">
+                    <VBox spacing="1">
+                        <Label text="Selected Request &amp; Live Progress" styleClass="section-title"/>
+                        <Label text="Verified dispatch updates and receiving hospital" styleClass="faint-text"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="8" styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                    <Label fx:id="detailHeaderLabel" text="Select a request from the table to view details and timeline."
+                           styleClass="sub-title" wrapText="true" minHeight="-Infinity"/>
+                    <VBox fx:id="detailBox" spacing="6" visible="false" managed="false" styleClass="sub-card">
+                        <Label fx:id="detailLocationLabel" wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="detailConditionLabel" wrapText="true" styleClass="muted-text" minHeight="-Infinity"/>
+                        <Label fx:id="detailHospitalLabel" wrapText="true" minHeight="-Infinity"/>
+                        <HBox spacing="10">
+                            <Button fx:id="cancelCaseButton" text="Cancel Request" minWidth="-Infinity"
+                                    onAction="#handleCancelSelectedCase" styleClass="btn-danger, btn-compact"/>
+                        </HBox>
+                    </VBox>
+                    <Label text="LIVE STATUS TIMELINE" styleClass="kv-label"/>
+                    <TableView fx:id="historyTable" VBox.vgrow="ALWAYS" prefHeight="165" minHeight="105">
+                        <columns>
+                            <TableColumn fx:id="colHistStatus" text="Status" prefWidth="136" minWidth="116"/>
+                            <TableColumn fx:id="colHistBy" text="Updated By" prefWidth="95" minWidth="80"/>
+                            <TableColumn fx:id="colHistNote" text="Notes" prefWidth="185" minWidth="130"/>
+                            <TableColumn fx:id="colHistTime" text="Time" prefWidth="120" minWidth="105"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </SplitPane>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: GUIDED 3-COLUMN REQUEST AMBULANCE FORM         -->
+    <!-- ========================================================= -->
+    <ScrollPane fx:id="newRequestSection" fitToWidth="true" minHeight="0" visible="false" managed="false" styleClass="scroll-pane">
+        <VBox spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="&#x2022; PUBLIC USER &#x00B7; APP INTAKE" styleClass="eyebrow"/>
+                    <Label text="Request an Ambulance" styleClass="pagehead-title"/>
+                    <Label text="Enter patient, condition, and location details for dispatcher review. No NID required."
+                           styleClass="pagehead-desc"/>
+                </VBox>
+                <Label text="APP REQUEST" styleClass="chip-teal" minWidth="-Infinity"/>
+            </HBox>
+
+            <VBox spacing="12" styleClass="panel">
+                <Label fx:id="requestFormBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                <GridPane hgap="12" vgap="12">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="33.33"/>
+                        <ColumnConstraints percentWidth="33.33"/>
+                        <ColumnConstraints percentWidth="33.34"/>
+                    </columnConstraints>
+
+                    <!-- Column 1: Patient & Contact -->
+                    <VBox spacing="9" styleClass="form-section" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="1" styleClass="num-step"/>
+                            <Label text="Patient &amp; Contact" styleClass="section-title"/>
+                        </HBox>
+                        <VBox spacing="4">
+                            <Label text="Request For *" styleClass="sub-title"/>
+                            <HBox spacing="6">
+                                <ToggleButton fx:id="reqForSelfBtn" text="Myself" selected="true"
+                                              onAction="#handleSelectForSelf" styleClass="choice-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <ToggleButton fx:id="reqForOtherBtn" text="Another person"
+                                              onAction="#handleSelectForOther" styleClass="choice-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+                            <CheckBox fx:id="requestForOtherCheck" visible="false" managed="false"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Patient Name *" styleClass="sub-title"/>
+                            <TextField fx:id="reqPatientNameField" promptText="Full name of patient"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Patient Age (optional)" styleClass="sub-title"/>
+                            <TextField fx:id="reqPatientAgeField" promptText="Approximate age"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Requester / Contact Name *" styleClass="sub-title"/>
+                            <TextField fx:id="reqCallerNameField"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Contact Phone (11 digits) *" styleClass="sub-title"/>
+                            <TextField fx:id="reqCallerPhoneField" promptText="01XXXXXXXXX"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- Column 2: Emergency Information -->
+                    <VBox spacing="9" styleClass="form-section" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="2" styleClass="num-step"/>
+                            <Label text="Emergency Information" styleClass="section-title"/>
+                        </HBox>
+                        <VBox spacing="4">
+                            <Label text="Emergency Category *" styleClass="sub-title"/>
+                            <ComboBox fx:id="reqCategoryCombo" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Reported Urgency (1-5) *" styleClass="sub-title"/>
+                            <HBox spacing="5">
+                                <ToggleButton fx:id="reqSev1Btn" text="1&#10;Minor" onAction="#handleSelectReqSeverity" styleClass="severity-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <ToggleButton fx:id="reqSev2Btn" text="2&#10;Low" onAction="#handleSelectReqSeverity" styleClass="severity-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <ToggleButton fx:id="reqSev3Btn" text="3&#10;Mod" onAction="#handleSelectReqSeverity" styleClass="severity-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <ToggleButton fx:id="reqSev4Btn" text="4&#10;Serious" onAction="#handleSelectReqSeverity" styleClass="severity-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <ToggleButton fx:id="reqSev5Btn" text="5&#10;Critical" onAction="#handleSelectReqSeverity" styleClass="severity-tile" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+                            <ComboBox fx:id="reqSeverityCombo" maxWidth="Infinity" visible="false" managed="false"/>
+                        </VBox>
+                        <VBox spacing="4" VBox.vgrow="ALWAYS">
+                            <Label text="Patient Condition Description *" styleClass="sub-title"/>
+                            <TextArea fx:id="reqConditionArea" prefRowCount="4" wrapText="true" VBox.vgrow="ALWAYS"
+                                      promptText="Describe symptoms, consciousness, bleeding, breathing difficulty..."/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Additional Instructions (optional)" styleClass="sub-title"/>
+                            <TextField fx:id="reqInstructionsField" promptText="Floor/gate access, alternate phone..."/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- Column 3: Location & Preferred Hospital -->
+                    <VBox spacing="9" styleClass="form-section" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="3" styleClass="num-step"/>
+                            <Label text="Location &amp; Hospital" styleClass="section-title"/>
+                        </HBox>
+                        <VBox spacing="4">
+                            <Label text="Operational Zone *" styleClass="sub-title"/>
+                            <ComboBox fx:id="reqZoneCombo" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Exact Location / Street Address *" styleClass="sub-title"/>
+                            <TextField fx:id="reqLocationField" promptText="House, road, block, sector"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Nearby Landmark *" styleClass="sub-title"/>
+                            <TextField fx:id="reqLandmarkField" promptText="e.g. Opposite LabAid Diagnostic"/>
+                        </VBox>
+                        <VBox spacing="4">
+                            <Label text="Preferred Destination Hospital (optional)" styleClass="sub-title"/>
+                            <ComboBox fx:id="reqHospitalCombo" maxWidth="Infinity" promptText="Select hospital for transport"/>
+                        </VBox>
+                        <Label text="Only the patient/requester selects the preferred destination hospital. Dispatchers assign the closest available unit via shortest path."
+                               styleClass="faint-text" wrapText="true"/>
+                    </VBox>
+                </GridPane>
+
+                <!-- Step 4: Review & Submit Bar -->
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="sub-card">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="4 &#x00B7; REVIEW &amp; SUBMIT" styleClass="kv-label"/>
+                        <Label text="Your emergency request enters the priority dispatch queue immediately as Submitted."
+                               styleClass="muted-text" wrapText="true"/>
+                    </VBox>
+                    <Button fx:id="submitRequestButton" text="Submit Ambulance Request"
+                            onAction="#handleSubmitRequest" styleClass="btn-primary"/>
+                    <Button text="Clear Form" onAction="#handleClearRequestForm" styleClass="btn-secondary"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: FULL REQUEST HISTORY                           -->
+    <!-- ========================================================= -->
+    <VBox fx:id="historySection" spacing="12" visible="false" managed="false" minHeight="0" minWidth="0">
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="&#x2022; PUBLIC USER &#x00B7; HISTORY" styleClass="eyebrow"/>
+                <Label text="My Request History" styleClass="pagehead-title"/>
+                <Label text="Review all submitted emergency requests and recorded field outcomes for your account."
+                       styleClass="pagehead-desc"/>
+            </VBox>
+            <Button text="+ New Request" onAction="#handleOpenNewRequest" styleClass="btn-primary" minWidth="-Infinity"/>
+        </HBox>
+
+        <VBox spacing="0" styleClass="panel-edge" VBox.vgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="panel-head">
+                <VBox spacing="1" HBox.hgrow="ALWAYS">
+                    <Label text="Complete Emergency Request History" styleClass="section-title"/>
+                    <Label text="Scoped strictly to your authenticated citizen account" styleClass="faint-text"/>
+                </VBox>
+                <TextField fx:id="historySearchField" promptText="Search case code, patient, location..." prefWidth="240"/>
+            </HBox>
+            <VBox styleClass="panel-body" VBox.vgrow="ALWAYS" minHeight="0">
+                <TableView fx:id="fullHistoryTable" VBox.vgrow="ALWAYS" prefHeight="220" minHeight="130">
+                    <columns>
+                        <TableColumn fx:id="hCode" text="Case Code" prefWidth="120"/>
+                        <TableColumn fx:id="hPatient" text="Patient" prefWidth="130"/>
+                        <TableColumn fx:id="hCategory" text="Category" prefWidth="140"/>
+                        <TableColumn fx:id="hZone" text="Zone" prefWidth="110"/>
+                        <TableColumn fx:id="hLocation" text="Location" prefWidth="200"/>
+                        <TableColumn fx:id="hSeverity" text="Severity" prefWidth="105"/>
+                        <TableColumn fx:id="hStatus" text="Status" prefWidth="135"/>
+                        <TableColumn fx:id="hCreated" text="Submitted" prefWidth="140"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </VBox>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: PROFILE & EMERGENCY CONTACTS                   -->
+    <!-- ========================================================= -->
+    <ScrollPane fx:id="profileSection" fitToWidth="true" minHeight="0" visible="false" managed="false" styleClass="scroll-pane">
+        <VBox spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="&#x2022; ACCOUNT PREFERENCES" styleClass="eyebrow"/>
+                    <Label text="Profile &amp; Emergency Contacts" styleClass="pagehead-title"/>
+                    <Label text="Keep your phone, default zone, and family emergency contact up to date."
+                           styleClass="pagehead-desc"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="14" styleClass="panel">
+                <Label fx:id="profileBanner" maxWidth="Infinity" visible="false" managed="false" wrapText="true"/>
+
+                <GridPane hgap="14" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="Full Name *" styleClass="sub-title"/>
+                        <TextField fx:id="profNameField"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Phone Number (11 digits) *" styleClass="sub-title"/>
+                        <TextField fx:id="profPhoneField" promptText="11-digit phone (e.g. 01712345678)"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Gmail Address (@gmail.com)" styleClass="sub-title"/>
+                        <TextField fx:id="profEmailField" promptText="e.g. name@gmail.com"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Default Zone" styleClass="sub-title"/>
+                        <ComboBox fx:id="profZoneCombo" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                        <Label text="Default Address" styleClass="sub-title"/>
+                        <TextField fx:id="profAddressField"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                        <Label text="Default Landmark" styleClass="sub-title"/>
+                        <TextField fx:id="profLandmarkField"/>
+                    </VBox>
+
+                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                        <Label text="Emergency Contact Name" styleClass="sub-title"/>
+                        <TextField fx:id="profIceNameField"/>
+                    </VBox>
+                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                        <Label text="Emergency Contact Phone (11 digits)" styleClass="sub-title"/>
+                        <TextField fx:id="profIcePhoneField" promptText="Optional 11-digit phone"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox>
+                    <Button fx:id="saveProfileButton" text="Save Profile Changes"
+                            onAction="#handleSaveProfile" styleClass="btn-primary"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</StackPane>
